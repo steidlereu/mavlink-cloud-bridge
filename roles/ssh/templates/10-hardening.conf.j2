@@ -1,0 +1,18 @@
+# Drop-in für /etc/ssh/sshd_config.d/
+# Ziel: Nur Public-Key-Auth, kein Passwort/KbdInteractive
+Port {{ ssh_port }}
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+ChallengeResponseAuthentication no
+PubkeyAuthentication yes
+PermitRootLogin {{ ssh_permit_root_login }}
+# Optional stricter:
+# AuthenticationMethods publickey
+# Deaktiviere leere Passwörter sicherheitshalber:
+PermitEmptyPasswords no
+# Gängige Defaults:
+UsePAM yes
+X11Forwarding no
+AllowTcpForwarding yes
+ClientAliveInterval 120
+ClientAliveCountMax 2

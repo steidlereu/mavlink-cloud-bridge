@@ -1,0 +1,14 @@
+[Unit]
+Description=ngrok TCP tunnel for SSH (tcp 22)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ngrok tcp 22
+Restart=always
+RestartSec=5
+# Optional: Environment=NGROK_CONFIG=/root/.config/ngrok/ngrok.yml
+
+[Install]
+WantedBy=multi-user.target

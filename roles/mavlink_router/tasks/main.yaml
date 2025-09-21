@@ -1,0 +1,35 @@
+---
+- name: Install mavlink-router via APT (Debian/Ubuntu)
+  apt:
+    name: mavlink-router
+    state: present
+    update_cache: yes
+
+- name: Ensure config directory exists
+  file:
+    path: "{{ mavlink_router_conf_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Deploy main.conf (Pixhawk via Micro-USB -> TCP Server)
+  template:
+    src: main.conf.j2
+    dest: "{{ mavlink_router_conf_main }}"
+    mode: "0644"
+
+- name: Gather service facts
+  service_facts:
+
+- name: Pick service name
+  set_fact:
+    mr_service: >-
+      {{
+        (mavlink_router_service_candidates | select('in', ansible_facts.services.keys()) | list | first)
+        | default('mavlink-routerd.service')
+      }}
+
+- name: Enable & start mavlink-router
+  service:
+    name: "{{ mr_service }}"
+    enabled: true
+    state: restarted

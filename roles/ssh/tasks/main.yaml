@@ -1,0 +1,48 @@
+---
+- name: Ensure target ssh user exists
+  user:
+    name: "{{ ssh_user }}"
+    state: present
+    create_home: yes
+    shell: /bin/bash
+
+- name: Ensure .ssh dir
+  file:
+    path: "/home/{{ ssh_user }}/.ssh"
+    state: directory
+    owner: "{{ ssh_user }}"
+    group: "{{ ssh_user }}"
+    mode: "0700"
+
+- name: Create/refresh authorized_keys (from .env SSH_PUBLIC_KEYS)
+  copy:
+    dest: "/home/{{ ssh_user }}/.ssh/authorized_keys"
+    content: "{{ (ssh_public_keys | join('\n')) ~ '\n' if ssh_public_keys|length > 0 else '' }}"
+    owner: "{{ ssh_user }}"
+    group: "{{ ssh_user }}"
+    mode: "0600"
+  when: ssh_public_keys | length > 0
+
+- name: Install openssh-server
+  apt:
+    name: openssh-server
+    state: present
+    update_cache: yes
+
+- name: Drop hardening config
+  template:
+    src: 10-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/10-hardening.conf
+    mode: "0644"
+
+- name: Validate SSH config syntax
+  command: /usr/sbin/sshd -t
+  register: sshd_check
+  changed_when: false
+  failed_when: sshd_check.rc != 0
+
+- name: Restart SSH
+  service:
+    name: ssh
+    state: restarted
+    enabled: true

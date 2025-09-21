@@ -1,0 +1,6 @@
+---
+mavlink_router_conf_dir: "/etc/mavlink-router"
+mavlink_router_conf_main: "/etc/mavlink-router/main.conf"
+mavlink_router_service_candidates:
+  - mavlink-router.service
+  - mavlink-routerd.service

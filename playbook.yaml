@@ -1,0 +1,27 @@
+---
+- name: Hardening + MAVLink Router + ngrok on localhost
+  hosts: local
+  become: true
+
+  vars:
+    # Load .env file (if exists)
+    dotenv: "{{ lookup('community.general.dotenv', '.env', errors='ignore') | default({}, true) }}"
+
+    # ssh user & keys
+    ssh_user: "{{ dotenv.SSH_USER | default('pi') }}"
+    ssh_public_keys: "{{ (dotenv.SSH_PUBLIC_KEYS | default('')) | regex_replace('\r','') | splitlines() | select('truthy') | list }}"
+    ssh_port: "{{ (dotenv.SSH_PORT | default('22')) | int }}"
+    ssh_permit_root_login: "{{ dotenv.SSH_PERMIT_ROOT_LOGIN | default('no') }}"
+
+    # --- MAVLink Router (Pixhawk via Micro-USB) ---
+    mr_uart_device: "{{ dotenv.MR_UART_DEVICE | default('/dev/ttyACM0') }}"
+    mr_uart_baud: "{{ (dotenv.MR_UART_BAUD | default('115200')) | int }}"
+    mr_tcp_server_port: "{{ (dotenv.MR_TCP_SERVER_PORT | default('5760')) | int }}"
+
+    # --- ngrok ---
+    ngrok_authtoken: "{{ dotenv.NGROK_AUTHTOKEN | default('') }}"
+
+  roles:
+    - ssh
+    - mavlink_router
+    - ngrok

@@ -1,0 +1,5 @@
+---
+ssh_user: "pi"
+ssh_public_keys: []
+ssh_port: 22
+ssh_permit_root_login: "no"   # no | prohibit-password | yes

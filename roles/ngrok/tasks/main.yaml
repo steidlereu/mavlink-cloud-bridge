@@ -1,0 +1,41 @@
+---
+# ngrok APT Repo hinzufügen (erforderlich, sonst kein Paket 'ngrok')
+- name: Add ngrok apt key
+  apt_key:
+    url: https://ngrok-agent.s3.amazonaws.com/ngrok.asc
+    state: present
+
+- name: Add ngrok apt repository
+  apt_repository:
+    repo: "deb https://ngrok-agent.s3.amazonaws.com buster main"
+    state: present
+    filename: ngrok
+
+- name: Install ngrok via APT
+  apt:
+    name: ngrok
+    state: present
+    update_cache: yes
+
+- name: Configure ngrok authtoken (if provided)
+  when: ngrok_authtoken | length > 0
+  command: "ngrok config add-authtoken {{ ngrok_authtoken }}"
+  register: ngrok_token_out
+  changed_when: "'Authtoken saved' in ngrok_token_out.stdout or ngrok_token_out.rc == 0"
+
+# Systemd Service: ngrok tcp 22  (SSH Tunnel)
+- name: Deploy ngrok-ssh systemd unit
+  template:
+    src: ngrok-ssh.service.j2
+    dest: /etc/systemd/system/ngrok-ssh.service
+    mode: "0644"
+
+- name: Reload systemd daemon
+  systemd:
+    daemon_reload: yes
+
+- name: Enable & start ngrok-ssh
+  systemd:
+    name: ngrok-ssh.service
+    enabled: yes
+    state: restarted
